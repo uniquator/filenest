@@ -597,29 +597,7 @@
       stack.appendChild(scanBtn);
       stack.appendChild(dlBtn);
       document.body.appendChild(stack);
-
-      const footer = document.querySelector("footer");
-      if (footer) {
-        const setFabHidden = (hidden) => {
-          stack.classList.toggle("fn-fab-stack-hidden", hidden);
-          stack.setAttribute("aria-hidden", hidden ? "true" : "false");
-        };
-
-        if ("IntersectionObserver" in window) {
-          const observer = new IntersectionObserver((entries) => {
-            setFabHidden(entries.some((entry) => entry.isIntersecting));
-          }, { threshold: 0.01 });
-          observer.observe(footer);
-        } else {
-          const onScroll = () => {
-            const rect = footer.getBoundingClientRect();
-            setFabHidden(rect.top < window.innerHeight && rect.bottom > 0);
-          };
-          window.addEventListener("scroll", onScroll, { passive: true });
-          window.addEventListener("resize", onScroll, { passive: true });
-          onScroll();
-        }
-      }
+      document.body.classList.add("has-fn-fab");
     }
   }
 

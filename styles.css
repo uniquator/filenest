@@ -1837,12 +1837,6 @@ body.no-tool-selected .tool-icon {
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-.fn-fab-stack.fn-fab-stack-hidden {
-  opacity: 0;
-  transform: translateY(12px);
-  pointer-events: none;
-}
-
 .fn-fab-stack .fn-fab {
   position: static;
   cursor: pointer;
@@ -2240,11 +2234,22 @@ footer {
   flex-wrap: wrap;
 }
 
-.footer {
-  padding-bottom: 104px;
+body.has-fn-fab .footer {
+  padding-bottom: 160px;
+}
+
+@media (max-width: 1580px) {
+  body.has-fn-fab .footer {
+    padding-right: 200px;
+  }
 }
 
 @media (max-width: 680px) {
+  body.has-fn-fab .footer {
+    padding-right: 76px;
+    padding-bottom: 150px;
+  }
+
   .fn-container,
   .fn-tool-page {
     width: calc(100% - 20px);
