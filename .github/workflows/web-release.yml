@@ -1,0 +1,82 @@
+name: Build Filenest Web Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Web release version (for example, 1.1.0.0)"
+        required: true
+        type: string
+      release_notes:
+        description: "Optional release notes"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    name: Build and publish web ZIP
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout selected branch
+        uses: actions/checkout@v4
+
+      - name: Validate version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          if [[ ! "$VERSION" =~ ^[0-9]+(\.[0-9]+){1,3}$ ]]; then
+            echo "Invalid version. Use a version such as 1.1.0.0."
+            exit 1
+          fi
+
+      - name: Package Filenest Web
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          ZIP="Filenest-Web-v${VERSION}.zip"
+
+          zip -r "$ZIP" \
+            README.md \
+            app.js \
+            home.html \
+            index.html \
+            js \
+            lib \
+            logo.png \
+            my-files.html \
+            privacy.html \
+            settings.html \
+            sitemap.xml \
+            styles.css \
+            theme.js \
+            tools
+
+          echo "ZIP_NAME=$ZIP" >> "$GITHUB_ENV"
+
+      - name: Create GitHub Release and upload ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          RELEASE_NOTES: ${{ inputs.release_notes }}
+        run: |
+          TAG="v${VERSION}"
+
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $TAG already exists. Choose a new version."
+            exit 1
+          fi
+
+          NOTES="$RELEASE_NOTES"
+          if [ -z "$NOTES" ]; then
+            NOTES="Filenest Web v${VERSION} — browser-based file utilities by Uniquator."
+          fi
+
+          gh release create "$TAG" "$ZIP_NAME" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Filenest Web v${VERSION}" \
+            --notes "$NOTES" \
+            --target "$GITHUB_SHA"
