@@ -1,73 +1,196 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-base-path="..">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <!-- SEO & Open Graph -->
   <title>Filenest | Android Toolkit</title>
-  <meta name="description" content="Filenest for Android: Privacy-focused toolkit for PDF management, image conversion, and cloud storage.">
-  <meta property="og:title" content="Filenest | Modern Android PDF Tools">
-  <meta property="og:description" content="Manage PDFs, compress images, and sync to the cloud securely with Filenest.">
+  <meta name="description" content="Filenest for Android: Privacy-focused, offline-first toolkit for PDF management, document scanning, image conversion, and hardware utilities.">
+  <meta property="og:title" content="Filenest for Android">
+  <meta property="og:description" content="Manage PDFs, scan documents, compress images, and share offline with Filenest for Android.">
   <meta property="og:image" content="logo.png">
   <meta property="og:type" content="website">
 
-  <link href="https://fonts.googleapis.com/css2?family=Lexend&display=swap" rel="stylesheet">
-  <style>
-    :root { --bg: #ffffff; --text: #000000; --border: #000000; }
-    :root[data-theme="dark"] { --bg: #111111; --text: #f4f4f1; --border: #333333; }
-    :root[data-theme="dark"] .version { color: #b8b8b0; }
-    body { font-family: 'Lexend', sans-serif; background: var(--bg); color: var(--text); margin: 0; line-height: 1.6; }
-    header { display: flex; align-items: center; padding: 20px 40px; border-bottom: 1px solid var(--border); gap: 20px; }
-    section, footer { padding: 60px 20px; border-bottom: 1px solid var(--border); text-align: center; }
-    .logo { width: 60px; height: auto; }
-    .brand-group { text-align: left; }
-    .brand { font-weight: 900; font-size: 1.5rem; text-decoration: none; color: var(--text); display: block; }
-    .version { font-size: 0.9rem; color: #555; }
-    .btn { display: inline-block; padding: 15px 30px; border: 2px solid var(--border); background: var(--text); color: var(--bg); text-decoration: none; font-weight: bold; margin: 10px; }
-    .btn-ghost { background: var(--bg); color: var(--text); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; max-width: 1000px; margin: 40px auto; }
-    .card { border: 1px solid var(--border); padding: 30px; }
-  </style>
+  <link rel="icon" href="../logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
   <script src="../theme.js"></script>
+  <script src="../js/filenest-core.js" defer></script>
+  <script src="releases.js" defer></script>
 </head>
 <body>
-
-  <header>
-    <img src="logo.png" alt="Filenest Logo" class="logo">
-    <div class="brand-group">
-      <a href="#" class="brand">Filenest</a>
-      <span id="version-text" class="version">Loading...</span>
+  <header class="app-shell">
+    <a class="brand" href="../home.html" aria-label="Filenest Workspace">
+      <img class="brand-mark" src="../logo.png" alt="" aria-hidden="true">
+      <span>Filenest</span>
+    </a>
+    <div class="app-actions">
+      <a class="icon-link" href="download.html" title="Download APK" aria-label="Download APK"><span class="material-symbols-rounded" aria-hidden="true">download</span></a>
+      <a class="icon-link" href="betatesting.html" title="Beta Testing" aria-label="Beta Testing"><span class="material-symbols-rounded" aria-hidden="true">science</span></a>
+      <a class="icon-link" href="../settings.html" title="Settings" aria-label="Settings"><span class="material-symbols-rounded" aria-hidden="true">settings</span></a>
+      <button class="icon-link theme-toggle" type="button" data-theme-toggle title="Toggle dark mode" aria-label="Toggle dark mode"><span class="material-symbols-rounded" aria-hidden="true">dark_mode</span></button>
+      <a class="icon-link" href="../home.html" title="Web App" aria-label="Web App"><span class="material-symbols-rounded" aria-hidden="true">apps</span></a>
     </div>
   </header>
 
-  <section id="hero">
-    <h1>Filenest for Android</h1>
-    <p>A privacy-focused, offline-first toolkit for every file management need.</p>
-    <a href="download.html" class="btn">Download App</a>
-    <a href="betatesting.html" class="btn btn-ghost">Join Beta Testing</a>
-  </section>
+  <main class="fn-tool-page" style="display:grid;gap:24px;">
+    <!-- Hero Card -->
+    <section class="fn-storage-card" style="margin-bottom:0;padding:32px 24px;gap:20px;">
+      <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
+        <img src="logo.png" alt="Filenest Android Logo" style="width:76px;height:76px;border-radius:18px;border:1px solid var(--line);background:var(--bg);object-fit:contain;padding:8px;">
+        <div style="min-width:0;flex:1 1 240px;">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+            <h1 style="margin:0;font-size:clamp(24px, 4vw, 32px);letter-spacing:-0.02em;">Filenest for Android</h1>
+            <span id="version-badge" class="page-pos-badge" style="font-size:12px;padding:4px 10px;">Loading...</span>
+          </div>
+          <p style="margin:0;color:var(--muted);font-size:15px;line-height:1.55;max-width:620px;">
+            A privacy-focused, offline-first toolkit for everyday file management — PDF editing, document scanning, image compression, direct sharing, and hardware sensors.
+          </p>
+        </div>
+      </div>
 
-  <section id="features">
-    <h2>Core Features</h2>
-    <div class="grid">
-      <div class="card"><h3>Cloud Integration</h3><p>Direct upload to Google Drive.</p></div>
-      <div class="card"><h3>Image Tools</h3><p>Professional Image Compressor and Image Converter.</p></div>
-      <div class="card"><h3>PDF Suite</h3><p>Merge, split, rearrange, protect, and unlock your documents.</p></div>
-      <div class="card"><h3>Format Conversion</h3><p>Seamless Image to PDF and PDF to Image conversion.</p></div>
-    </div>
-  </section>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <a href="download.html" class="btn btn-primary">
+          <span class="material-symbols-rounded" aria-hidden="true">download</span>
+          Download App (<span id="version-text">Latest</span>)
+        </a>
+        <a href="betatesting.html" class="btn btn-secondary">
+          <span class="material-symbols-rounded" aria-hidden="true">science</span>
+          Join Beta Testing
+        </a>
+        <a href="../home.html" class="btn btn-secondary">
+          <span class="material-symbols-rounded" aria-hidden="true">apps</span>
+          Open Web App
+        </a>
+      </div>
+    </section>
 
-  <footer>
-    <p>&copy; 2026 Filenest Project</p>
-    <a href="https://uniquator.github.io/public/policies/filenest">Privacy Policy</a>
+    <!-- Core Features -->
+    <section aria-labelledby="featuresHeading" style="display:grid;gap:14px;">
+      <h2 id="featuresHeading" style="margin:0;font-size:18px;">Core Features</h2>
+      <div class="fn-tools-grid">
+        <article class="fn-tool-card">
+          <span class="fn-tool-badge" style="background:#FF5252;"><span class="material-symbols-rounded" aria-hidden="true">document_scanner</span></span>
+          <div class="fn-tool-card-body">
+            <h3>Document Scanner</h3>
+            <p>Scan multi-page physical documents with smart auto-cropping and instant PDF export.</p>
+          </div>
+        </article>
+        <article class="fn-tool-card">
+          <span class="fn-tool-badge" style="background:#2196F3;"><span class="material-symbols-rounded" aria-hidden="true">picture_as_pdf</span></span>
+          <div class="fn-tool-card-body">
+            <h3>Complete PDF Suite</h3>
+            <p>Merge, split, compress, trim, rearrange, protect, and unlock PDFs right on your phone.</p>
+          </div>
+        </article>
+        <article class="fn-tool-card">
+          <span class="fn-tool-badge" style="background:#673AB7;"><span class="material-symbols-rounded" aria-hidden="true">photo_size_select_small</span></span>
+          <div class="fn-tool-card-body">
+            <h3>Image Tools</h3>
+            <p>Compress images to target KB/MB, convert between JPG, PNG, and WebP, or convert to PDF.</p>
+          </div>
+        </article>
+        <article class="fn-tool-card">
+          <span class="fn-tool-badge" style="background:#4285F4;"><span class="material-symbols-rounded" aria-hidden="true">add_to_drive</span></span>
+          <div class="fn-tool-card-body">
+            <h3>Cloud Integration</h3>
+            <p>Back up and upload processed documents straight to Google Drive when you choose.</p>
+          </div>
+        </article>
+        <article class="fn-tool-card">
+          <span class="fn-tool-badge" style="background:#25D366;"><span class="material-symbols-rounded" aria-hidden="true">share</span></span>
+          <div class="fn-tool-card-body">
+            <h3>Direct Share &amp; Offline-First</h3>
+            <p>Local processing with zero mandatory uploads — share directly to WhatsApp, Gmail, and Quick Share.</p>
+          </div>
+        </article>
+        <article class="fn-tool-card">
+          <span class="fn-tool-badge" style="background:#FF9800;"><span class="material-symbols-rounded" aria-hidden="true">explore</span></span>
+          <div class="fn-tool-card-body">
+            <h3>Hardware Utilities</h3>
+            <p>Magnetometer compass, GNSS location telemetry, QR generator/scanner, and offline TTS.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Beta & Support Row -->
+    <section style="display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:14px;">
+      <article class="fn-storage-card" style="margin-bottom:0;gap:10px;">
+        <h3 style="margin:0;font-size:16px;display:flex;align-items:center;gap:8px;">
+          <span class="material-symbols-rounded" aria-hidden="true">science</span>
+          Beta Program
+        </h3>
+        <p style="margin:0;color:var(--muted);font-size:13px;line-height:1.55;">
+          Test upcoming releases early, sign in with Google to register your device, and track your approval status live.
+        </p>
+        <div style="margin-top:auto;padding-top:6px;">
+          <a href="betatesting.html" class="btn btn-secondary" style="min-height:38px;font-size:13px;">
+            Register / Track Status
+          </a>
+        </div>
+      </article>
+
+      <article class="fn-storage-card" style="margin-bottom:0;gap:10px;">
+        <h3 style="margin:0;font-size:16px;display:flex;align-items:center;gap:8px;">
+          <span class="material-symbols-rounded" aria-hidden="true">verified_user</span>
+          Release Info &amp; Bug Reports
+        </h3>
+        <p style="margin:0;color:var(--muted);font-size:13px;line-height:1.55;">
+          Check the latest APK changelog, verify VirusTotal scan results, or report an issue with your version.
+        </p>
+        <div style="margin-top:auto;padding-top:6px;display:flex;gap:8px;flex-wrap:wrap;">
+          <a href="download.html" class="btn btn-secondary" style="min-height:38px;font-size:13px;">Changelog</a>
+          <a href="reportbug.html" class="btn btn-secondary" style="min-height:38px;font-size:13px;">Report Bug</a>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer app-footer">
+    <span>&copy; 2026 Filenest Project</span>
+    <nav class="footer-links" aria-label="Footer links">
+      <a href="download.html">Download APK</a>
+      <a href="betatesting.html">Beta Testing</a>
+      <a href="../home.html">Web App</a>
+      <a href="https://uniquator.github.io/public/policies/filenest" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+      <a href="https://bhaveshrohilla.github.io" target="_blank" rel="noopener noreferrer">Developer Site</a>
+    </nav>
   </footer>
 
   <script>
-    fetch('https://uniquator.github.io/filenest/android/lver.txt')
-      .then(response => response.text())
-      .then(data => document.getElementById('version-text').innerText = 'v' + data.trim())
-      .catch(() => document.getElementById('version-text').innerText = 'v0.4');
+    document.addEventListener("DOMContentLoaded", () => {
+      if (window.FilenestCore) {
+        window.FilenestCore.initShell({ showFab: false });
+      }
+
+      async function loadVersion() {
+        if (window.FilenestReleases) {
+          try {
+            const data = await window.FilenestReleases.fetchReleases();
+            if (data.stable) {
+              const ver = data.stable.tag.startsWith("v") ? data.stable.tag : "v" + data.stable.tag;
+              document.getElementById("version-text").textContent = ver;
+              document.getElementById("version-badge").textContent = ver;
+              return;
+            }
+            if (data.beta) {
+              const bver = data.beta.tag.startsWith("v") ? data.beta.tag : "v" + data.beta.tag;
+              document.getElementById("version-text").textContent = bver + " beta";
+              document.getElementById("version-badge").textContent = bver + " (Beta)";
+              return;
+            }
+          } catch {}
+        }
+        document.getElementById("version-text").textContent = "GitHub Releases";
+        document.getElementById("version-badge").textContent = "GitHub Releases";
+      }
+
+      loadVersion();
+    });
   </script>
 </body>
 </html>

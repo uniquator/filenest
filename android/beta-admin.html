@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en" data-base-path="..">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Filenest | Beta Admin Panel</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="../logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="beta.css">
+  <script src="../theme.js"></script>
+  <script src="../js/filenest-core.js" defer></script>
+  <script src="beta-admin.js" defer></script>
+</head>
+<body>
+  <header class="app-shell">
+    <a class="brand" href="../home.html" aria-label="Filenest Workspace">
+      <img class="brand-mark" src="../logo.png" alt="" aria-hidden="true">
+      <span>Filenest</span>
+    </a>
+    <div class="app-actions">
+      <a class="icon-link" href="betatesting.html" title="Beta Registration Page" aria-label="Beta Registration Page"><span class="material-symbols-rounded" aria-hidden="true">how_to_reg</span></a>
+      <button class="icon-link theme-toggle" type="button" data-theme-toggle title="Toggle dark mode" aria-label="Toggle dark mode"><span class="material-symbols-rounded" aria-hidden="true">dark_mode</span></button>
+      <a class="icon-link" href="../home.html" title="Web App" aria-label="Web App"><span class="material-symbols-rounded" aria-hidden="true">apps</span></a>
+    </div>
+  </header>
+
+  <main class="fn-tool-page beta-main">
+    <div class="fn-tool-topbar" style="margin-bottom:0;">
+      <div class="fn-tool-heading">
+        <a class="icon-link" href="betatesting.html" aria-label="Back to beta registration" title="Back to beta registration">
+          <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>
+        </a>
+        <div>
+          <h1>Beta Admin Panel</h1>
+          <p>Review submissions, assign roles, approve, block, or delete testers</p>
+        </div>
+      </div>
+      <span id="adminCacheInfo" class="page-pos-badge" style="font-size:12px;padding:6px 10px;" hidden></span>
+    </div>
+
+    <!-- Loading -->
+    <section id="adminLoadingView" class="beta-card beta-loading-card">
+      <span class="beta-spinner" aria-hidden="true"></span>
+      <span>Verifying admin access...</span>
+    </section>
+
+    <!-- Sign In View -->
+    <section id="adminAuthView" class="beta-card beta-hero-card" hidden>
+      <img src="logo.png" alt="Filenest Logo" class="beta-hero-logo">
+      <h2>Admin Sign-In Required</h2>
+      <p>Sign in with the authorized administrator Google account to manage Filenest beta applications.</p>
+      <button id="adminSignInBtn" type="button" class="btn-google">
+        <svg class="google-g-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+        </svg>
+        <span>Sign in with Google</span>
+      </button>
+    </section>
+
+    <!-- Access Denied View -->
+    <section id="adminDeniedView" class="beta-card admin-denied" hidden>
+      <span class="material-symbols-rounded" aria-hidden="true" style="font-size:48px;color:#d93025;">gpp_bad</span>
+      <h2 style="margin:0;">Access Denied</h2>
+      <p style="margin:0;color:var(--muted);font-size:14px;max-width:460px;">
+        Signed in as <strong id="adminDeniedEmail"></strong>. Only the authorized administrator account can access this panel.
+      </p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;">
+        <a href="betatesting.html" class="btn btn-secondary">Back to Beta Portal</a>
+        <button id="adminDeniedSignOutBtn" type="button" class="btn btn-primary">Sign out</button>
+      </div>
+    </section>
+
+    <!-- Admin Workspace -->
+    <div id="adminPanelView" style="display:grid;gap:18px;" hidden>
+      <div class="beta-account-bar">
+        <div class="beta-account-info">
+          <div id="adminAvatar" class="beta-avatar" aria-hidden="true">B</div>
+          <div class="beta-account-meta">
+            <div id="adminName" class="beta-account-name">Admin</div>
+            <div id="adminEmail" class="beta-account-email"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="adminExportBtn" type="button" class="btn btn-primary beta-btn-sm">
+            <span class="material-symbols-rounded" aria-hidden="true" style="font-size:16px;">download</span>
+            Export betausers.json
+          </button>
+          <button id="adminRefreshBtn" type="button" class="btn btn-secondary beta-btn-sm">
+            <span class="material-symbols-rounded" aria-hidden="true" style="font-size:16px;">refresh</span>
+            Refresh
+          </button>
+          <button id="adminSignOutBtn" type="button" class="btn btn-secondary beta-btn-sm">
+            <span class="material-symbols-rounded" aria-hidden="true" style="font-size:16px;">logout</span>
+            Sign out
+          </button>
+        </div>
+      </div>
+
+      <section class="admin-stats" aria-label="Registration counts">
+        <div class="admin-stat"><span>Total</span><strong id="statTotal">0</strong></div>
+        <div class="admin-stat"><span>Submitted</span><strong id="statPending">0</strong></div>
+        <div class="admin-stat"><span>Under Review</span><strong id="statReview">0</strong></div>
+        <div class="admin-stat"><span>Approved</span><strong id="statApproved">0</strong></div>
+        <div class="admin-stat"><span>Needs Info</span><strong id="statNeedsInfo">0</strong></div>
+        <div class="admin-stat"><span>Blocked</span><strong id="statBlocked">0</strong></div>
+      </section>
+
+      <section class="beta-card">
+        <div class="admin-toolbar">
+          <input id="adminSearchInput" class="beta-input" type="search" placeholder="Search by name, email, brand, model, or Android version...">
+        </div>
+        <div id="adminFilterRow" class="admin-filter-row">
+          <button type="button" class="admin-filter-btn is-active" data-filter="all">All</button>
+          <button type="button" class="admin-filter-btn" data-filter="pending">Submitted</button>
+          <button type="button" class="admin-filter-btn" data-filter="under_review">Under Review</button>
+          <button type="button" class="admin-filter-btn" data-filter="approved">Approved</button>
+          <button type="button" class="admin-filter-btn" data-filter="needs_info">Needs Info</button>
+          <button type="button" class="admin-filter-btn" data-filter="rejected">Not Selected</button>
+          <button type="button" class="admin-filter-btn" data-filter="blocked">Blocked</button>
+        </div>
+
+        <div id="adminList" class="admin-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer app-footer">
+    <span>Filenest Admin</span>
+    <nav class="footer-links" aria-label="Footer links">
+      <a href="betatesting.html">Beta Portal</a>
+      <a href="download.html">Android Download</a>
+      <a href="../home.html">Web App</a>
+    </nav>
+  </footer>
+</body>
+</html>

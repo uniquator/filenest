@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="../styles.css">
   <script src="../theme.js"></script>
   <script src="../js/filenest-core.js" defer></script>
+  <script src="releases.js" defer></script>
 </head>
 <body>
   <header class="app-shell">
@@ -52,17 +53,17 @@
       </div>
 
       <div style="display:flex;flex-wrap:wrap;gap:10px;">
-        <a href="latest-filenest.apk" class="btn btn-primary" download>
+        <a id="downloadApkBtn" href="https://github.com/uniquator/filenest-android/releases/latest" class="btn btn-primary" target="_blank" rel="noopener noreferrer">
           <span class="material-symbols-rounded" aria-hidden="true">android</span>
-          Download APK (<span id="version-text">Latest</span>)
+          Download Stable APK (<span id="version-text">Latest</span>)
         </a>
-        <a href="../home.html" class="btn btn-secondary">
-          <span class="material-symbols-rounded" aria-hidden="true">apps</span>
-          Open Web App
+        <a id="downloadBetaBtn" href="https://github.com/uniquator/filenest-android/releases" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">
+          <span class="material-symbols-rounded" aria-hidden="true">science</span>
+          Download Beta (<span id="beta-version-text">Check Releases</span>)
         </a>
-        <a href="index.html" class="btn btn-secondary">
-          <span class="material-symbols-rounded" aria-hidden="true">info</span>
-          Android Overview
+        <a href="https://github.com/uniquator/filenest-android/releases" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+          <span class="material-symbols-rounded" aria-hidden="true">history</span>
+          All Releases
         </a>
         <a href="https://www.virustotal.com/gui/url/d449b759b3ab5cd8bc78555a5354096bc28dc8ddaf44b67f45e9f32a22145460/details" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
           <span class="material-symbols-rounded" aria-hidden="true">verified_user</span>
@@ -89,9 +90,12 @@
           <span class="material-symbols-rounded" aria-hidden="true">new_releases</span>
           Release Changelog
         </h2>
-        <span style="font-size:12px;color:var(--muted);">Fetched from official release channel</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;" role="tablist" aria-label="Release channel">
+          <button type="button" id="channelStableBtn" class="btn btn-primary" style="min-height:32px;padding:0 12px;font-size:12px;">Stable</button>
+          <button type="button" id="channelBetaBtn" class="btn btn-secondary" style="min-height:32px;padding:0 12px;font-size:12px;">Beta</button>
+        </div>
       </div>
-      <div id="changelogContent" style="font-size:14px;line-height:1.6;">Loading changelog...</div>
+      <div id="changelogContent" style="font-size:14px;line-height:1.6;">Loading changelog from GitHub Releases...</div>
     </section>
 
     <section class="fn-tools-grid" aria-label="Android Highlights">
@@ -146,7 +150,7 @@
       <a href="../home.html">Web App</a>
       <a href="../my-files.html">My Files</a>
       <a href="https://uniquator.github.io/public/policies/filenest" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
-      <a href="https://bhaveshrohilla.me" target="_blank" rel="noopener noreferrer">Developer Site</a>
+      <a href="https://bhaveshrohilla.github.io" target="_blank" rel="noopener noreferrer">Developer Site</a>
     </nav>
   </footer>
 
@@ -232,56 +236,114 @@
         }
       }
 
-      async function fetchWithFallback(localUrl, remoteUrl) {
-        try {
-          const res = await fetch(localUrl, { cache: "no-store" });
-          if (res.ok) return await res.text();
-        } catch {}
-        const remote = await fetch(remoteUrl, { cache: "no-store" });
-        if (!remote.ok) throw new Error("Fetch failed");
-        return await remote.text();
+      function formatTag(tag) {
+        if (!tag) return "Latest";
+        return tag.startsWith("v") ? tag : "v" + tag;
       }
 
-      fetchWithFallback("lver.txt", "https://uniquator.github.io/filenest/android/lver.txt")
-        .then((data) => {
-          const ver = "v" + data.trim();
-          document.getElementById("version-text").textContent = ver;
-          document.getElementById("version-badge").textContent = ver;
-        })
-        .catch(() => {
-          document.getElementById("version-text").textContent = "Latest";
-          document.getElementById("version-badge").textContent = "Latest Release";
-        });
+      function renderReleaseNotes(container, release, emptyText) {
+        container.innerHTML = "";
+        if (!release) {
+          container.textContent = emptyText;
+          return;
+        }
+        const meta = document.createElement("div");
+        meta.style.cssText = "display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-size:13px;color:var(--muted);";
+        const dateStr = release.publishedAt ? new Date(release.publishedAt).toLocaleDateString() : "";
+        const sizeStr = release.apkSize && window.FilenestCore ? window.FilenestCore.formatBytes(release.apkSize) : "";
+        meta.innerHTML = `<strong style="color:var(--ink);">${window.FilenestCore ? window.FilenestCore.escapeHtml(release.name || release.tag) : release.name}</strong>${dateStr ? ` • ${dateStr}` : ""}${sizeStr ? ` • ${sizeStr}` : ""}`;
+        container.appendChild(meta);
 
-      fetchWithFallback("changelog.txt", "https://uniquator.github.io/filenest/android/changelog.txt")
-        .then((text) => {
-          const container = document.getElementById("changelogContent");
-          const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-          if (!lines.length) {
-            container.textContent = "No changelog entries available.";
-            return;
+        const text = (release.body || "").trim();
+        if (!text) {
+          const p = document.createElement("p");
+          p.style.margin = "0";
+          p.textContent = "No release notes provided for this build.";
+          container.appendChild(p);
+          return;
+        }
+
+        const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        const list = document.createElement("ul");
+        list.style.margin = "6px 0 0";
+        list.style.paddingLeft = "20px";
+        lines.forEach((line) => {
+          if (/^[*•-]\s+/.test(line)) {
+            const li = document.createElement("li");
+            li.textContent = line.replace(/^[*•-]\s+/, "");
+            list.appendChild(li);
+          } else {
+            const heading = document.createElement("strong");
+            heading.style.display = "block";
+            heading.style.marginTop = "6px";
+            heading.textContent = line.replace(/^#+\s*/, "");
+            container.appendChild(heading);
           }
-          container.innerHTML = "";
-          const list = document.createElement("ul");
-          list.style.margin = "8px 0 0";
-          list.style.paddingLeft = "20px";
-          lines.forEach((line) => {
-            if (line.startsWith("*") || line.startsWith("-")) {
-              const li = document.createElement("li");
-              li.textContent = line.replace(/^[*•-]\s*/, "");
-              list.appendChild(li);
-            } else {
-              const heading = document.createElement("strong");
-              heading.style.display = "block";
-              heading.style.marginBottom = "4px";
-              heading.textContent = line;
-              container.appendChild(heading);
-            }
-          });
-          if (list.children.length) container.appendChild(list);
+        });
+        if (list.children.length) container.appendChild(list);
+      }
+
+      const changelogEl = document.getElementById("changelogContent");
+      const stableBtn = document.getElementById("channelStableBtn");
+      const betaBtn = document.getElementById("channelBetaBtn");
+      let releaseData = { stable: null, beta: null };
+      let activeChannel = "stable";
+
+      function updateChannelUi() {
+        stableBtn.className = activeChannel === "stable" ? "btn btn-primary" : "btn btn-secondary";
+        betaBtn.className = activeChannel === "beta" ? "btn btn-primary" : "btn btn-secondary";
+        if (activeChannel === "stable") {
+          renderReleaseNotes(changelogEl, releaseData.stable, "No stable release published on GitHub Releases yet.");
+        } else {
+          renderReleaseNotes(changelogEl, releaseData.beta, "No beta pre-release published on GitHub Releases yet.");
+        }
+      }
+
+      stableBtn?.addEventListener("click", () => {
+        activeChannel = "stable";
+        updateChannelUi();
+      });
+      betaBtn?.addEventListener("click", () => {
+        activeChannel = "beta";
+        updateChannelUi();
+      });
+
+      const loadFromReleases = window.FilenestReleases
+        ? window.FilenestReleases.fetchReleases()
+        : Promise.reject(new Error("Releases helper unavailable"));
+
+      loadFromReleases
+        .then((data) => {
+          releaseData = data;
+          const dlBtn = document.getElementById("downloadApkBtn");
+          const betaDlBtn = document.getElementById("downloadBetaBtn");
+
+          if (data.stable) {
+            const ver = formatTag(data.stable.tag);
+            document.getElementById("version-text").textContent = ver;
+            document.getElementById("version-badge").textContent = ver;
+            if (dlBtn) dlBtn.href = data.stable.apkUrl;
+          } else {
+            document.getElementById("version-text").textContent = "GitHub Releases";
+            document.getElementById("version-badge").textContent = "GitHub Releases";
+          }
+
+          if (data.beta) {
+            const bver = formatTag(data.beta.tag);
+            document.getElementById("beta-version-text").textContent = bver;
+            if (betaDlBtn) betaDlBtn.href = data.beta.apkUrl;
+          } else {
+            document.getElementById("beta-version-text").textContent = "None yet";
+            if (betaDlBtn) betaDlBtn.href = data.releasesPage;
+          }
+
+          updateChannelUi();
         })
         .catch(() => {
-          document.getElementById("changelogContent").textContent = "Could not load changelog right now.";
+          document.getElementById("version-text").textContent = "GitHub Releases";
+          document.getElementById("version-badge").textContent = "GitHub Releases";
+          document.getElementById("beta-version-text").textContent = "View Releases";
+          changelogEl.textContent = "Could not load GitHub Releases right now. Use the buttons above to open Releases directly.";
         });
     });
   </script>

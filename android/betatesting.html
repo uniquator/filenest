@@ -1,78 +1,391 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-base-path="..">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
-    <!-- SEO Meta Tags -->
-    <title>Filenest | Beta Testing</title>
-    <meta name="description" content="Join the Filenest beta testing program. Secure, P2P file processing at your fingertips.">
-    <meta name="keywords" content="Filenest, P2P, File Sharing, Beta Testing, Secure Data">
-    
-    <!-- Open Graph Tags -->
-    <meta property="og:title" content="Filenest Beta Testing">
-    <meta property="og:description" content="Help us shape the future of secure P2P file handling. Join the test today.">
-    <meta property="og:image" content="logo.png">
-    <meta property="og:type" content="website">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <style>
-        :root[data-theme="dark"] body { background-color: #111111; color: #f4f4f1; }
-        :root[data-theme="dark"] .container { background: #1a1a1a; border-color: #333333; }
-        :root[data-theme="dark"] .notice { background: #242424; border-left-color: #f4f4f1; }
-        body {
-            font-family: 'Segoe UI', sans-serif;
-            background-color: #f9f9f9;
-            color: #222;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            margin: 0;
-        }
-        .container {
-            text-align: center;
-            background: #fff;
-            padding: 40px;
-            border: 1px solid #ddd;
-            max-width: 400px;
-        }
-        img { width: 120px; margin-bottom: 20px; }
-        .notice {
-            background: #eee;
-            padding: 15px;
-            font-size: 0.9rem;
-            margin-bottom: 20px;
-            border-left: 4px solid #333;
-        }
-        .btn {
-            display: block;
-            margin: 10px 0;
-            padding: 12px;
-            text-decoration: none;
-            color: white;
-            background: #000;
-            font-weight: bold;
-        }
-        .btn:hover { background: #444; }
-    </style>
-    <script src="../theme.js"></script>
+  <!-- SEO Meta Tags -->
+  <title>Filenest | Beta Testing Registration</title>
+  <meta name="description" content="Register for the Filenest Android beta testing program. Sign in with Google, submit your device info, and track your approval status.">
+  <meta name="keywords" content="Filenest, Android, Beta Testing, Register, Status Tracker">
+
+  <!-- Open Graph Tags -->
+  <meta property="og:title" content="Filenest Beta Testing">
+  <meta property="og:description" content="Help us shape the future of Filenest for Android. Apply and track your beta status.">
+  <meta property="og:image" content="logo.png">
+  <meta property="og:type" content="website">
+
+  <link rel="icon" href="../logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="beta.css">
+  <script src="../theme.js"></script>
+  <script src="../js/filenest-core.js" defer></script>
+  <script src="beta.js" defer></script>
 </head>
 <body>
-
-<div class="container">
-    <img src="logo.png" alt="Filenest Logo">
-    <h1>Filenest Beta Testing</h1>
-    
-    <div class="notice">
-        <strong>Notice:</strong> Please review our terms of service in the PDF below before proceeding to the registration form.
+  <header class="app-shell">
+    <a class="brand" href="../home.html" aria-label="Filenest Workspace">
+      <img class="brand-mark" src="../logo.png" alt="" aria-hidden="true">
+      <span>Filenest</span>
+    </a>
+    <div class="app-actions">
+      <a class="icon-link" href="download.html" title="Download Android App" aria-label="Download Android App"><span class="material-symbols-rounded" aria-hidden="true">android</span></a>
+      <a class="icon-link" href="../settings.html" title="Settings" aria-label="Settings"><span class="material-symbols-rounded" aria-hidden="true">settings</span></a>
+      <button class="icon-link theme-toggle" type="button" data-theme-toggle title="Toggle dark mode" aria-label="Toggle dark mode"><span class="material-symbols-rounded" aria-hidden="true">dark_mode</span></button>
+      <a class="icon-link" href="../home.html" title="Web App" aria-label="Web App"><span class="material-symbols-rounded" aria-hidden="true">apps</span></a>
     </div>
-    
-    <a href="2026-05_01.pdf" class="btn" target="_blank">View Terms (PDF)</a>
-    <a href="https://forms.gle/jrfZ2cCPCnQcqBYs7" class="btn" target="_blank">Proceed to Form</a>
-</div>
+  </header>
 
-<script>
-    console.log("Filenest Beta portal initialized.");
-</script>
+  <main class="fn-tool-page beta-main">
+    <div class="fn-tool-topbar" style="margin-bottom:0;">
+      <div class="fn-tool-heading">
+        <a class="icon-link" href="index.html" aria-label="Back to Android overview" title="Back to Android overview">
+          <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>
+        </a>
+        <div>
+          <h1>Filenest Beta Program</h1>
+          <p>Register your Android device and track your beta approval status</p>
+        </div>
+      </div>
+      <a href="2026-05_01.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-secondary beta-btn-sm">
+        <span class="material-symbols-rounded" aria-hidden="true" style="font-size:16px;">description</span>
+        Terms (PDF)
+      </a>
+    </div>
+
+    <!-- Shown only while FIREBASE_CONFIG in android/beta.js has placeholder keys -->
+    <div id="betaDemoBanner" class="beta-banner" hidden>
+      <span class="material-symbols-rounded" aria-hidden="true">science</span>
+      <div>
+        <strong>Preview / Draft Mode (Local Only)</strong>
+        Google Sign-In and Firestore keys are not connected yet, so registrations are saved locally in your browser for previewing. Once you share your Firebase config keys, add them to <code>android/beta.js</code> to go live.
+      </div>
+    </div>
+
+    <!-- Initial Loading State -->
+    <section id="betaLoadingView" class="beta-card beta-loading-card">
+      <span class="beta-spinner" aria-hidden="true"></span>
+      <span>Checking your sign-in status...</span>
+    </section>
+
+    <!-- View 1: Sign in with Google -->
+    <section id="betaAuthView" class="beta-card beta-hero-card" hidden>
+      <img src="logo.png" alt="Filenest Logo" class="beta-hero-logo">
+      <h2>Join the Filenest Android Beta</h2>
+      <p>Sign in with your Google account to submit your device details, upload a screenshot of your device info, and track your application status anytime.</p>
+
+      <div class="beta-perks">
+        <span class="beta-perk-pill"><span class="material-symbols-rounded" aria-hidden="true">devices</span> Device-matched waves</span>
+        <span class="beta-perk-pill"><span class="material-symbols-rounded" aria-hidden="true">track_changes</span> Live status tracking</span>
+      </div>
+
+      <button id="googleSignInBtn" type="button" class="btn-google">
+        <svg class="google-g-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+        </svg>
+        <span>Sign in with Google</span>
+      </button>
+
+      <p style="font-size:12px;">
+        By continuing, you agree to review our <a href="2026-05_01.pdf" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">Beta Testing Terms (PDF)</a>.
+      </p>
+    </section>
+
+    <!-- Signed-in Account Bar -->
+    <div id="betaAccountBar" class="beta-account-bar" hidden>
+      <div class="beta-account-info">
+        <div id="betaAvatar" class="beta-avatar" aria-hidden="true">U</div>
+        <div class="beta-account-meta">
+          <div id="betaAccountName" class="beta-account-name">Google User</div>
+          <div id="betaAccountEmail" class="beta-account-email">user@example.com</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a id="betaAdminLink" href="beta-admin.html" class="btn btn-primary beta-btn-sm" hidden>
+          <span class="material-symbols-rounded" aria-hidden="true" style="font-size:16px;">admin_panel_settings</span>
+          Admin Panel
+        </a>
+        <button id="betaRefreshStatusBtn" type="button" class="btn btn-secondary beta-btn-sm">
+          <span class="material-symbols-rounded" aria-hidden="true" style="font-size:16px;">refresh</span>
+          Refresh
+        </button>
+        <button id="betaSignOutBtn" type="button" class="btn btn-secondary beta-btn-sm">
+          <span class="material-symbols-rounded" aria-hidden="true" style="font-size:16px;">logout</span>
+          Sign out
+        </button>
+      </div>
+    </div>
+
+    <!-- View 2: Registration Form -->
+    <section id="betaFormView" class="beta-card" hidden>
+      <form id="betaForm" class="beta-form" novalidate>
+        <!-- Step 1: Device Info -->
+        <div style="display:grid;gap:14px;">
+          <div class="beta-section-head">
+            <span class="beta-step-num">1</span>
+            <div>
+              <h2>About Your Device</h2>
+              <p>Tell us which Android device you plan to test Filenest on.</p>
+            </div>
+          </div>
+
+          <div class="beta-grid-2">
+            <div class="beta-field">
+              <label for="deviceBrand">Brand / Manufacturer <span class="beta-req">*</span></label>
+              <input id="deviceBrand" class="beta-input" type="text" placeholder="e.g., Samsung, Google, OnePlus, Xiaomi" required>
+            </div>
+            <div class="beta-field">
+              <label for="deviceModel">Device Model <span class="beta-req">*</span></label>
+              <input id="deviceModel" class="beta-input" type="text" placeholder="e.g., Galaxy S24, Pixel 8, Nord CE 4" required>
+            </div>
+          </div>
+
+          <div class="beta-grid-2">
+            <div class="beta-field">
+              <label for="androidVersion">Android Version <span class="beta-req">*</span></label>
+              <select id="androidVersion" class="beta-select" required>
+                <option value="">Select version...</option>
+                <option value="Android 16">Android 16</option>
+                <option value="Android 15">Android 15</option>
+                <option value="Android 14">Android 14</option>
+                <option value="Android 13">Android 13</option>
+                <option value="Android 12">Android 12</option>
+                <option value="Android 11">Android 11</option>
+                <option value="Android 10 or older">Android 10 or older</option>
+                <option value="Custom ROM">Custom ROM</option>
+              </select>
+            </div>
+            <div class="beta-field">
+              <label for="deviceRamStorage">RAM / Storage (optional)</label>
+              <input id="deviceRamStorage" class="beta-input" type="text" placeholder="e.g., 8 GB / 128 GB">
+            </div>
+          </div>
+
+          <div class="beta-field">
+            <label for="deviceNotes">OS Skin / Notes (optional)</label>
+            <textarea id="deviceNotes" class="beta-textarea" placeholder="e.g., One UI 6.1, HyperOS, rooted, custom recovery, dual SIM..."></textarea>
+          </div>
+        </div>
+
+        <!-- Step 2: Screenshot Upload with Auto-Compression -->
+        <div style="display:grid;gap:14px;">
+          <div class="beta-section-head">
+            <span class="beta-step-num">2</span>
+            <div>
+              <h2>Device Info Screenshot</h2>
+              <p>Go to <strong>Settings → About Phone</strong> and upload a clear screenshot of your device info.</p>
+            </div>
+          </div>
+
+          <div id="betaDropzone" class="beta-dropzone">
+            <input id="screenshotInput" class="beta-file-input" type="file" accept="image/*">
+            <span class="material-symbols-rounded" aria-hidden="true">add_photo_alternate</span>
+            <strong>Click to upload or drag &amp; drop screenshot</strong>
+            <span>PNG, JPG, or WebP</span>
+          </div>
+
+          <div id="betaCompressingBox" class="beta-compressing" hidden>
+            <span class="beta-spinner" aria-hidden="true"></span>
+            <span>Processing image...</span>
+          </div>
+
+          <div id="betaUploadPreview" class="beta-upload-preview" hidden>
+            <img id="betaPreviewThumb" class="beta-preview-thumb" src="" alt="Device info screenshot preview" title="Click to enlarge">
+            <div class="beta-preview-meta">
+              <div id="betaPreviewStats" class="beta-preview-stats"></div>
+              <div class="beta-preview-actions">
+                <button id="betaReplaceScreenshotBtn" type="button" class="btn btn-secondary beta-btn-sm">Replace</button>
+                <button id="betaRemoveScreenshotBtn" type="button" class="btn btn-secondary beta-btn-sm">Remove</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Developer / Android Experience -->
+        <div style="display:grid;gap:14px;">
+          <div class="beta-section-head">
+            <span class="beta-step-num">3</span>
+            <div>
+              <h2>Developer &amp; Android Experience</h2>
+              <p>Helps us assign testing tasks and bug-reporting builds accurately.</p>
+            </div>
+          </div>
+
+          <div class="beta-field">
+            <label>Are you a developer? <span class="beta-req">*</span></label>
+            <div class="beta-choice-row">
+              <label class="beta-choice">
+                <input type="radio" name="isDeveloper" value="yes">
+                <span>
+                  <span class="beta-choice-title">Yes, I'm a developer</span>
+                  <span class="beta-choice-desc">I build apps, websites, scripts, or software</span>
+                </span>
+              </label>
+              <label class="beta-choice">
+                <input type="radio" name="isDeveloper" value="no">
+                <span>
+                  <span class="beta-choice-title">No, I'm not a developer</span>
+                  <span class="beta-choice-desc">I'm a regular user / enthusiast tester</span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div id="developerRoleWrap" class="beta-field" hidden>
+            <label for="developerRole">What kind of developer? (optional)</label>
+            <input id="developerRole" class="beta-input" type="text" placeholder="e.g., Android (Kotlin/Java), Web, Backend, Flutter">
+          </div>
+
+          <div class="beta-field">
+            <label>How well do you know Android? <span class="beta-req">*</span></label>
+            <div class="beta-choice-stack">
+              <label class="beta-choice">
+                <input type="radio" name="androidSkill" value="beginner">
+                <span>
+                  <span class="beta-choice-title">Everyday User</span>
+                  <span class="beta-choice-desc">Comfortable using apps and sharing feedback on what feels confusing or broken.</span>
+                </span>
+              </label>
+              <label class="beta-choice">
+                <input type="radio" name="androidSkill" value="intermediate">
+                <span>
+                  <span class="beta-choice-title">Power User</span>
+                  <span class="beta-choice-desc">Knows Android settings, permissions, storage access, and APK sideloading well.</span>
+                </span>
+              </label>
+              <label class="beta-choice">
+                <input type="radio" name="androidSkill" value="advanced">
+                <span>
+                  <span class="beta-choice-title">Advanced</span>
+                  <span class="beta-choice-desc">Familiar with Developer Options, ADB, logcat, or detailed bug reproduction steps.</span>
+                </span>
+              </label>
+              <label class="beta-choice">
+                <input type="radio" name="androidSkill" value="expert">
+                <span>
+                  <span class="beta-choice-title">Android Developer / ROM Modder</span>
+                  <span class="beta-choice-desc">Deep knowledge of Android internals, custom ROMs, root, or native debugging.</span>
+                </span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Terms & Submit -->
+        <label class="beta-terms-row">
+          <input id="agreeTerms" type="checkbox" required>
+          <span>I have read and agree to the <a href="2026-05_01.pdf" target="_blank" rel="noopener noreferrer">Filenest Beta Testing Terms (PDF)</a>.</span>
+        </label>
+
+        <div id="betaFormError" class="beta-error" hidden></div>
+
+        <div class="beta-submit-row">
+          <button id="betaCancelEditBtn" type="button" class="btn btn-secondary" hidden>Cancel</button>
+          <button id="betaSubmitBtn" type="submit" class="btn btn-primary" style="margin-left:auto;">
+            <span class="material-symbols-rounded" aria-hidden="true">send</span>
+            <span id="betaSubmitBtnLabel">Submit Beta Registration</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- View 3: Status Tracker -->
+    <section id="betaStatusView" class="beta-card" hidden>
+      <div class="beta-status-header">
+        <div>
+          <h2 id="betaStatusTitle" style="margin:0 0 4px;font-size:20px;">Application Received</h2>
+          <p id="betaStatusDesc" style="margin:0;color:var(--muted);font-size:14px;">Your registration is in the review queue.</p>
+        </div>
+        <span id="betaStatusPill" class="beta-status-pill is-pending">Submitted</span>
+      </div>
+
+      <div class="beta-timeline" aria-label="Application status timeline">
+        <div id="stageSubmitted" class="beta-stage is-done">
+          <div class="beta-stage-top">
+            <span class="material-symbols-rounded" aria-hidden="true">check_circle</span>
+            Submitted
+          </div>
+          <p>Device info &amp; screenshot received.</p>
+        </div>
+        <div id="stageReview" class="beta-stage is-active">
+          <div class="beta-stage-top">
+            <span class="material-symbols-rounded" aria-hidden="true">manage_search</span>
+            Under Review
+          </div>
+          <p>We verify your device specs and Android experience.</p>
+        </div>
+        <div id="stageDecision" class="beta-stage">
+          <div class="beta-stage-top">
+            <span class="material-symbols-rounded" aria-hidden="true">verified</span>
+            <span id="stageDecisionTitle">Decision</span>
+          </div>
+          <p id="stageDecisionDesc">You will see your approval status right here.</p>
+        </div>
+      </div>
+
+      <div id="betaAdminNote" class="beta-admin-note" hidden>
+        <strong style="display:block;margin-bottom:2px;">Reviewer Note</strong>
+        <span id="betaAdminNoteText"></span>
+      </div>
+
+      <div id="betaApprovedCta" style="display:flex;gap:10px;flex-wrap:wrap;" hidden>
+        <a href="download.html" class="btn btn-primary">
+          <span class="material-symbols-rounded" aria-hidden="true">download</span>
+          Go to Android Download
+        </a>
+        <a href="reportbug.html" class="btn btn-secondary">
+          <span class="material-symbols-rounded" aria-hidden="true">bug_report</span>
+          Report a Bug
+        </a>
+      </div>
+
+      <div style="display:grid;gap:12px;">
+        <h3 style="margin:0;font-size:15px;">Submitted Details</h3>
+        <div id="betaSummaryGrid" class="beta-summary-grid"></div>
+
+        <div id="betaStatusScreenshotWrap" class="beta-upload-preview" hidden>
+          <img id="betaStatusScreenshot" class="beta-preview-thumb" src="" alt="Submitted device info screenshot" title="Click to enlarge">
+          <div class="beta-preview-meta">
+            <strong style="font-size:14px;">Device Info Screenshot</strong>
+            <span id="betaStatusScreenshotMeta" class="beta-preview-stats"></span>
+            <span class="beta-hint">Click the thumbnail to inspect full size.</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;">
+        <button id="betaEditBtn" type="button" class="btn btn-secondary">
+          <span class="material-symbols-rounded" aria-hidden="true">edit</span>
+          Edit Submission
+        </button>
+      </div>
+
+      <!-- Shown only in Demo / Preview mode so you can inspect every state -->
+      <div id="betaDemoControls" class="beta-demo-controls" hidden>
+        <span>Preview status:</span>
+        <button type="button" class="beta-demo-btn" data-demo-status="pending">Submitted</button>
+        <button type="button" class="beta-demo-btn" data-demo-status="under_review">Under Review</button>
+        <button type="button" class="beta-demo-btn" data-demo-status="approved">Approved</button>
+        <button type="button" class="beta-demo-btn" data-demo-status="needs_info">Needs Info</button>
+        <button type="button" class="beta-demo-btn" data-demo-status="rejected">Not Selected</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer app-footer">
+    <span>Filenest Project</span>
+    <nav class="footer-links" aria-label="Footer links">
+      <a href="download.html">Android Download</a>
+      <a href="../home.html">Web App</a>
+      <a href="2026-05_01.pdf" target="_blank" rel="noopener noreferrer">Beta Terms</a>
+      <a href="https://uniquator.github.io/public/policies/filenest" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+    </nav>
+  </footer>
 </body>
 </html>

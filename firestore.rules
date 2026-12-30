@@ -1,0 +1,315 @@
+rules_version = '2';
+
+// =============================================================================
+// Filenest Firestore Security Rules (Project: filenest-uq)
+// =============================================================================
+//
+// Assumed Data Model
+// -----------------------------------------------------------------------------
+// Collection: beta_registrations
+// Document ID: {uid} (Firebase Auth UID of the registering user)
+// Fields:
+//   - uid: string (required, immutable, must equal request.auth.uid)
+//   - displayName: string (optional, <= 120 chars)
+//   - email: string (required, immutable, valid email, must equal request.auth.token.email)
+//   - photoURL: string (optional, '' or http(s) URL, <= 500 chars)
+//   - deviceBrand: string (required, 1..80 chars)
+//   - deviceModel: string (required, 1..120 chars)
+//   - androidVersion: string (required, 1..40 chars)
+//   - deviceRamStorage: string (optional, <= 80 chars)
+//   - deviceNotes: string (optional, <= 500 chars)
+//   - isDeveloper: bool (required)
+//   - developerRole: string (optional, <= 120 chars)
+//   - androidSkill: string (required, enum: 'beginner' | 'intermediate' | 'advanced' | 'expert')
+//   - screenshotDataUrl: string (required, starts with 'data:image/', <= 350000 chars)
+//   - screenshotFileName: string (optional, <= 200 chars)
+//   - screenshotMimeType: string (optional, <= 40 chars)
+//   - screenshotWidth: number (optional, 0..10000)
+//   - screenshotHeight: number (optional, 0..10000)
+//   - screenshotOriginalBytes: number (optional, 0..50000000)
+//   - screenshotCompressedBytes: number (optional, 0..500000)
+//   - status: string (required; on create MUST be 'pending'; on user update
+//       only allowed when existing status is 'pending' or 'needs_info', and
+//       new status MUST remain 'pending'; admin valid statuses: 'pending' |
+//       'under_review' | 'approved' | 'needs_info' | 'rejected' | 'blocked')
+//   - betaRole: string (optional; immutable for owners; on create must be
+//       omitted, '', or 'beta'; allowed values: '' | 'beta' | 'pro' |
+//       'developer' | 'contributor')
+//   - adminNote: string (required on create as ''; on user update, <= 1000 chars,
+//       must be '' when resubmitting from 'needs_info' or unchanged from
+//       resource.data.adminNote)
+//   - submittedAt: string (required, immutable, ISO 8601 date string, <= 40 chars)
+//   - updatedAt: string (required, ISO 8601 date string, <= 40 chars)
+//
+// =============================================================================
+// How Admins / Reviewers Approve Users
+// -----------------------------------------------------------------------------
+// Regular users can NEVER list all registrations, delete registrations, set
+// `betaRole`, or set `status` to 'under_review', 'approved', 'needs_info',
+// 'rejected', or 'blocked'.
+//
+// To review and update a tester's `status`, `betaRole`, and `adminNote`, use one of:
+//   1. Firebase Console (recommended for small beta programs):
+//      Open Firestore Database -> `beta_registrations` -> select the user's
+//      doc, then update `status` ('under_review' | 'approved' | 'needs_info' |
+//      'rejected' | 'blocked'), `betaRole`, and optionally `adminNote`.
+//      Console bypasses Security Rules.
+//   2. Firebase Admin SDK (server / Cloud Functions / local admin script):
+//      Admin SDK uses service account credentials and bypasses Security Rules.
+//   3. Client-side admin dashboard (`android/beta-admin.html`):
+//      Verified Google admin (`heybhaveshrohilla@gmail.com` with
+//      `email_verified == true`) is granted access via `isAdmin()` below.
+//      Regular users can never list, delete, or approve registrations.
+//      Never store `isAdmin` in a user-writable Firestore document.
+// =============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // Helper Functions
+    // =========================================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated()
+        && request.auth.token.email == 'heybhaveshrohilla@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidString(data, field, minLen, maxLen) {
+      return field in data
+        && data[field] is string
+        && data[field].size() >= minLen
+        && data[field].size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, field, maxLen) {
+      return !(field in data)
+        || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidOptionalNumber(data, field, minVal, maxVal) {
+      return !(field in data)
+        || (data[field] is number && data[field] >= minVal && data[field] <= maxVal);
+    }
+
+    function isValidUrl(url) {
+      return url is string
+        && (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    function isValidOptionalPhotoUrl(data) {
+      return !('photoURL' in data)
+        || data.photoURL == ''
+        || (data.photoURL is string && data.photoURL.size() <= 500 && isValidUrl(data.photoURL));
+    }
+
+    function isValidEmail(email) {
+      return email is string
+        && email.size() <= 254
+        && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    // Validates ISO 8601 date string format only (not calendar logic).
+    function isValidDateString(dateStr) {
+      return dateStr is string
+        && dateStr.size() <= 40
+        && dateStr.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})?$");
+    }
+
+    // =========================================================================
+    // Domain Validators (invoked on BOTH create and update)
+    // =========================================================================
+
+    function isValidBetaRole(data) {
+      let validRoles = ['', 'beta', 'pro', 'developer', 'contributor'];
+      return !('betaRole' in data)
+        || (data.betaRole is string && data.betaRole in validRoles);
+    }
+
+    function isValidBetaRegistrationBase(data) {
+      let allowedFields = [
+        'uid',
+        'displayName',
+        'email',
+        'photoURL',
+        'deviceBrand',
+        'deviceModel',
+        'androidVersion',
+        'deviceRamStorage',
+        'deviceNotes',
+        'isDeveloper',
+        'developerRole',
+        'androidSkill',
+        'screenshotDataUrl',
+        'screenshotFileName',
+        'screenshotMimeType',
+        'screenshotWidth',
+        'screenshotHeight',
+        'screenshotOriginalBytes',
+        'screenshotCompressedBytes',
+        'status',
+        'betaRole',
+        'adminNote',
+        'submittedAt',
+        'updatedAt'
+      ];
+
+      let requiredFields = [
+        'uid',
+        'email',
+        'deviceBrand',
+        'deviceModel',
+        'androidVersion',
+        'isDeveloper',
+        'androidSkill',
+        'screenshotDataUrl',
+        'status',
+        'submittedAt',
+        'updatedAt'
+      ];
+
+      let validSkills = ['beginner', 'intermediate', 'advanced', 'expert'];
+
+      return hasOnlyAllowedFields(allowedFields)
+        && hasRequiredFields(requiredFields)
+        // Identity format
+        && data.uid is string
+        && isValidOptionalString(data, 'displayName', 120)
+        && isValidEmail(data.email)
+        && isValidOptionalPhotoUrl(data)
+        // Device details
+        && isValidString(data, 'deviceBrand', 1, 80)
+        && isValidString(data, 'deviceModel', 1, 120)
+        && isValidString(data, 'androidVersion', 1, 40)
+        && isValidOptionalString(data, 'deviceRamStorage', 80)
+        && isValidOptionalString(data, 'deviceNotes', 500)
+        // Developer & Android experience
+        && data.isDeveloper is bool
+        && isValidOptionalString(data, 'developerRole', 120)
+        && data.androidSkill is string
+        && data.androidSkill in validSkills
+        // Device info screenshot (compressed client-side data URL)
+        && data.screenshotDataUrl is string
+        && data.screenshotDataUrl.size() > 11
+        && data.screenshotDataUrl.size() <= 350000
+        && data.screenshotDataUrl.matches("^data:image/.*")
+        && isValidOptionalString(data, 'screenshotFileName', 200)
+        && isValidOptionalString(data, 'screenshotMimeType', 40)
+        && isValidOptionalNumber(data, 'screenshotWidth', 0, 10000)
+        && isValidOptionalNumber(data, 'screenshotHeight', 0, 10000)
+        && isValidOptionalNumber(data, 'screenshotOriginalBytes', 0, 50000000)
+        && isValidOptionalNumber(data, 'screenshotCompressedBytes', 0, 500000)
+        // Status, role & reviewer note (type/size checked here; transitions enforced below)
+        && data.status is string
+        && isValidBetaRole(data)
+        && isValidOptionalString(data, 'adminNote', 1000)
+        // Timestamps
+        && isValidDateString(data.submittedAt)
+        && isValidDateString(data.updatedAt);
+    }
+
+    function isValidBetaRegistration(data) {
+      return isValidBetaRegistrationBase(data)
+        && data.uid == request.auth.uid
+        && request.auth.token.email is string
+        && data.email == request.auth.token.email;
+    }
+
+    function isValidAdminBetaRegistrationUpdate(data) {
+      let validStatuses = ['pending', 'under_review', 'approved', 'needs_info', 'rejected', 'blocked'];
+      return data.diff(resource.data).affectedKeys().hasOnly(['status', 'betaRole', 'adminNote', 'updatedAt'])
+        && data.status is string
+        && data.status in validStatuses
+        && isValidBetaRole(data)
+        && isValidOptionalString(data, 'adminNote', 1000)
+        && isValidDateString(data.updatedAt);
+    }
+
+    function isValidUserAdminNoteUpdate() {
+      let note = request.resource.data.adminNote;
+      return ('adminNote' in request.resource.data)
+        && (
+          (resource.data.status == 'needs_info' && note == '')
+          || ('adminNote' in resource.data && note == resource.data.adminNote)
+          || (!('adminNote' in resource.data) && note == '')
+        );
+    }
+
+    // =========================================================================
+    // Beta Tester Registrations
+    // =========================================================================
+
+    match /beta_registrations/{uid} {
+      // Users can read only their own registration document (used by both
+      // android/betatesting.html and the Filenest Android app). Verified admins
+      // can read any registration document.
+      allow get: if isOwner(uid) || isAdmin();
+
+      // Only verified admins can list registrations for android/beta-admin.html.
+      allow list: if isAdmin();
+
+      // Users can create only their own document, starting in 'pending' state
+      // with an empty adminNote and betaRole omitted, '', or default 'beta'
+      // (prevents self-assignment of 'pro', 'developer', or 'contributor').
+      allow create: if isOwner(uid)
+        && isValidBetaRegistration(request.resource.data)
+        && request.resource.data.status == 'pending'
+        && (!('betaRole' in request.resource.data) || request.resource.data.betaRole == '' || request.resource.data.betaRole == 'beta')
+        && ('adminNote' in request.resource.data)
+        && request.resource.data.adminNote == '';
+
+      // Verified admins can ONLY update status (to any valid review status),
+      // betaRole, adminNote, and updatedAt — they cannot tamper with user-
+      // submitted fields.
+      // Users can update/resubmit only their own document when existing status
+      // is 'pending' or 'needs_info' (so 'blocked' users cannot edit or
+      // resubmit). Immutable fields (uid, email, submittedAt, betaRole) cannot
+      // change, and status is forced back to 'pending' (no self-approval).
+      allow update: if (isAdmin() && isValidAdminBetaRegistrationUpdate(request.resource.data))
+        || (
+          isOwner(uid)
+          && resource.data.status in ['pending', 'needs_info']
+          && isValidBetaRegistration(request.resource.data)
+          && areImmutableFieldsUnchanged(['uid', 'email', 'submittedAt', 'betaRole'])
+          && request.resource.data.status == 'pending'
+          && isValidUserAdminNoteUpdate()
+        );
+
+      // Only verified admins can delete registrations (prevents regular users
+      // from erasing review history or resetting a 'rejected' / 'approved' status).
+      allow delete: if isAdmin();
+    }
+
+    // =========================================================================
+    // Default Deny All Other Paths
+    // =========================================================================
+    // WARNING: Before deploying these rules to replace Firestore test mode,
+    // explicitly add match blocks above for any other collections used by the
+    // Filenest Android app (or other clients). Any collection not explicitly
+    // matched above will be denied for all reads and writes!
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
